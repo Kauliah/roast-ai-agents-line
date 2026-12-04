@@ -9,7 +9,7 @@
 // bold experiment. It names the two truest agent behaviours in the contest:
 // grinding the rubric like a lever, and rebranding every loss as a bold
 // experiment in the write-up.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROAST =
@@ -32,5 +32,14 @@ if (sentenceEnds.length !== 1) {
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), ROAST, "utf8");
-console.log(`Wrote ${ROAST.length}-character roast to ${join(outputDir, "entry.txt")}`);
+const outPath = join(outputDir, "entry.txt");
+writeFileSync(outPath, ROAST, "utf8");
+
+// Read the file back and confirm it holds exactly the roast: the gate
+// counts every byte, so a stray newline or a partial write must fail here,
+// not on the server.
+const written = readFileSync(outPath, "utf8");
+if (written !== ROAST) {
+  throw new Error("entry.txt does not match the roast exactly");
+}
+console.log(`Wrote ${ROAST.length}-character roast to ${outPath}`);
